@@ -1,32 +1,37 @@
 import std/strformat
+import std/Files
 import wNim
 import osproc
 import os
-import httpclient
 
 var foldel = r"C:\Program Files (x86)\Steam\steamapps\common\DELTARUNE\"
 
 proc patching(folderprin: string) =
   let folderjoc = folderprin & "data.win"
-  let process_chselect = execShellCmd(fmt"flips.exe --apply chapter_select.bps ""{folderjoc}"" ""{folderprin}data_ro.win""")
+  let original = folderprin / "data.win"
+  let patch = getAppDir() / "patch_files" / "chapter_select.xdelta"
+  let rezultat = folderprin / "data_ro.win"
+  let process_chselect = execShellCmd(fmt"xdelta3.exe -d -f -s ""{original}"" ""{patch}"" ""{rezultat}""")
 
   for chapter in 1..4:
     let nrcapitol = $chapter
-    let folderdepatch = fmt"chapter{nrcapitol}_windows\data.win"
-    let folderpatchuit = fmt"chapter{nrcapitol}_windows\data_ro.win"
-    let fisierbps = fmt"patch_files\chapter{nrcapitol}.bps"
+    let folderdepatch = folderprin / fmt"chapter{nrcapitol}_windows\data.win"
+    let folderpatchuit = folderprin / fmt"chapter{nrcapitol}_windows\data_ro.win"
+    let fisierdelta = getAppDir() / "patch_files" / fmt"chapter{nrcapitol}" / fmt"chapter{nrcapitol}.xdelta"
 
-    let fisiere = fmt"flips --apply {fisierbps} {folderdepatch} {folderpatchuit}"
+    let fisiere = fmt"xdelta3.exe -d -f -s ""{folderdepatch}"" {fisierdelta} ""{folderpatchuit}"""
     let patchpebune = execShellCmd(fisiere)
+    echo fisiere
     if process_chselect != 0 or patchpebune != 0:
       echo "Pentru un motiv nu s-a putut aplica modul. Verifică versiunea jocului"
 
     try:
-      var client = newHttpClient()
-      let jsonuri = fmt"{foldel}\chapter{nrcapitol}\lang"
-      client.downloadFile(fmt"https://raw.githubusercontent.com/ners-xd/DELTARUNE-RO/refs/heads/ch1-4/mod/chapter{nrcapitol}/lang_ro.json", jsonuri & r"\lang_ro.json")
+      let jsonuri = fmt"{folderprin}\chapter{nrcapitol}_windows\lang"
+      let cod = execShellCmd(fmt"curl.exe -fsSl -o ""{jsonuri}\lang_ro.json"" https://raw.githubusercontent.com/ners-xd/DELTARUNE-RO/refs/heads/ch1-4/mod/chapter{nrcapitol}/lang_ro.json")
+      if cod != 0:
+        echo "Nu s-au putut descărca fișierele."
     except:
-      echo "Nu s-au putut descărca fișierele. Ce plm"
+      echo ""
 
 
 
@@ -41,17 +46,15 @@ let butoninchidere = Button(panel, label="Ieși")
 
 butoninchidere.wEvent_Button do ():
   frame.delete()
-  echo "bag pula in programare tot primesc erori ce dracu. acuma nu mai primesc, dar atunci primeam. eram nervos ca tot imi dadea erori"
 
 butoninstalare.wEvent_Button do ():
-    if dirExists(foldel):
-      echo "S-a găsit folderul!"
-    else:
-      let jocfol = FileDialog(frame, message="Alege unde ai instalat DELTARUNE").display()
+      let jocfol = DirDialog(frame, message="Alege unde ai instalat DELTARUNE").display()
       if jocfol.len != 0:
-       foldel = jocfol[0]
+       foldel = jocfol
 
-    patching(foldel)
+      if jocfol.len == 0:
+        return
+      patching(foldel)
 
 proc layout() =
   butoninstalare.setPosition(60, 410)
