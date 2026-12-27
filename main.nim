@@ -27,9 +27,13 @@ proc patching(folderprin: string) =
 
     try:
       let jsonuri = fmt"{folderprin}\chapter{nrcapitol}_windows\lang"
+      let prezentare = folderprin / "chapter3_windows" / "vid" / "tennaIntroROf1_compressed_28.mp4"
       let cod = execShellCmd(fmt"curl.exe -fsSl -o ""{jsonuri}\lang_ro.json"" https://raw.githubusercontent.com/ners-xd/DELTARUNE-RO/refs/heads/ch1-4/mod/chapter{nrcapitol}/lang_ro.json")
+      let video = execShellCmd(fmt"curl.exe -fsSl -o ""{prezentare}"" https://raw.githubusercontent.com/ners-xd/DELTARUNE-RO/refs/heads/ch1-4/mod/chapter3/tennaIntroROf1_compressed_28.mp4")
       if cod != 0:
         echo "Nu s-au putut descărca fișierele."
+      if video != 0:
+        echo "Nu s-a putut descărca videoclipul."
     except:
       echo ""
 
