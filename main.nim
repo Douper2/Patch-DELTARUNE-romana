@@ -6,11 +6,14 @@ import os
 
 var foldel = r"C:\Program Files (x86)\Steam\steamapps\common\DELTARUNE\"
 
-proc patching(folderprin: string) =
+proc patching(folderprin: string): bool =
   let folderjoc = folderprin & "data.win"
-  let original = folderprin / "data.win"
+  let original = folderprin / "data_original.win"
   let patch = getAppDir() / "patch_files" / "chapter_select.xdelta"
-  let process_chselect = execShellCmd(fmt"xdelta3.exe -d -f -s ""{original}"" ""{patch}""")
+  let rezultat = folderprin / "data.win"
+  if not fileExists(original):
+    copyFile(rezultat, original)
+  let process_chselect = execShellCmd(fmt"xdelta3.exe -d -f -s ""{original}"" ""{patch}"" ""{rezultat}""")
 
   for chapter in 1..4:
     let nrcapitol = $chapter
@@ -31,11 +34,14 @@ proc patching(folderprin: string) =
       let video = execShellCmd(fmt"curl.exe -fsSl -o ""{prezentare}"" https://raw.githubusercontent.com/ners-xd/DELTARUNE-RO/refs/heads/ch1-4/mod/chapter3/tennaIntroROf1_compressed_28.mp4")
       if cod != 0:
         echo "Nu s-au putut descărca fișierele."
+        result = false
       if video != 0:
         echo "Nu s-a putut descărca videoclipul."
+        result = false
     except:
-      echo ""
-
+        echo "Eroare: ", getCurrentExceptionMsg()
+        result = false
+  return true
 
 
 let app = App(wSystemDpiAware)
@@ -57,7 +63,10 @@ butoninstalare.wEvent_Button do ():
 
       if jocfol.len == 0:
         return
-      patching(foldel)
+      if patching(foldel):
+         MessageDialog(frame, "Traducerea a fost instalată!", "Gata", wOk).display()
+      else:
+         MessageDialog(frame, "Instalarea nu a reușit complet. Vezi mesajele din consolă.", "Eroare", wOk).display()
 
 proc layout() =
   butoninstalare.setPosition(60, 410)
