@@ -10,8 +10,7 @@ proc patching(folderprin: string) =
   let folderjoc = folderprin & "data.win"
   let original = folderprin / "data.win"
   let patch = getAppDir() / "patch_files" / "chapter_select.xdelta"
-  let rezultat = folderprin / "data_ro.win"
-  let process_chselect = execShellCmd(fmt"xdelta3.exe -d -f -s ""{original}"" ""{patch}"" ""{rezultat}""")
+  let process_chselect = execShellCmd(fmt"xdelta3.exe -d -f -s ""{original}"" ""{patch}""")
 
   for chapter in 1..4:
     let nrcapitol = $chapter
